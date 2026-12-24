@@ -73,3 +73,13 @@ test('corrections to the sample are not remembered', async () => {
   await waitFor(() => expect(sent.at(-1)![0].transactions[0].category).toBe('HEALTH'))
   expect(localStorage.length).toBe(0)
 })
+
+test('files over 5 MB together are not sent', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  const half = (name: string) => new File([new Uint8Array(2.6 * 1024 * 1024)], name, { type: 'application/pdf' })
+  await user.upload(screen.getByTestId('files'), [half('good.pdf'), half('other.pdf')])
+
+  expect(await screen.findByText(/more than 5 MB together/)).toBeInTheDocument()
+  expect(sent).toHaveLength(0)
+})

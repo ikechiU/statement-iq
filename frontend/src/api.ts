@@ -44,7 +44,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   } catch {
     throw new Error('We could not reach the server. Check your connection and try again.')
   }
-  if (response.status === 413) throw new Error('Those files are too large. Each can be up to 5 MB, and 9 MB together.')
+  if (response.status === 413) throw new Error('Those files are too large. Add up to 5 MB at a time.')
   if (response.status === 429) throw new Error('That was a lot of requests at once. Wait a minute and try again.')
   if (response.status === 503) throw new Error('The server is busy. Please try again in a minute.')
   if (!response.ok) throw new Error('Something went wrong on our side. Please try again.')
