@@ -1,9 +1,9 @@
 # Statement IQ on ikechi-prod. The pipeline copies this file and deploy.sh to $DEPLOY_PATH and runs
-# deploy.sh with the commit SHA as the image tag. Settings and the database password
-# are in .env, which exists only on the server; see .env.example.
+# deploy.sh with the commit SHA as the image tag. Settings and the database password are in .env, which
+# exists only on the server; see .env.example.
 # Host Nginx proxies statementiq.ikechi.dev: / -> 127.0.0.1:8093, /api/ -> 127.0.0.1:8083.
 
-name: statement-iq
+name: statementiq
 
 x-logging: &logging
   driver: json-file
@@ -13,29 +13,29 @@ x-logging: &logging
 
 services:
   backend:
-    image: ${IMAGE_PREFIX:-ghcr.io/ikechiu}/statement-iq-backend:${IMAGE_TAG:-latest}
+    image: ${IMAGE_PREFIX:-ghcr.io/ikechiu}/statementiq-backend:${IMAGE_TAG:-latest}
     restart: unless-stopped
     env_file: .env
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx256m -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError
     # Nothing can be written to the server's disk; /tmp is memory.
     read_only: true
     tmpfs: /tmp
     mem_limit: 640m
     ports:
       - "127.0.0.1:8083:8080"
-    networks:
-      - default
-      - db
+    networks: [apps]
     logging: *logging
 
   frontend:
-    image: ${IMAGE_PREFIX:-ghcr.io/ikechiu}/statement-iq-frontend:${IMAGE_TAG:-latest}
+    image: ${IMAGE_PREFIX:-ghcr.io/ikechiu}/statementiq-frontend:${IMAGE_TAG:-latest}
     restart: unless-stopped
     ports:
       - "127.0.0.1:8093:80"
+    networks: [apps]
     logging: *logging
 
 networks:
-  # The shared Docker network on ikechi-prod that the Postgres 16 container is on.
-  db:
+  # The Docker network ikechi-prod's apps share with the Postgres 16 container.
+  apps:
     external: true
-    name: ${DB_NETWORK:-apps}

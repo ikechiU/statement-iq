@@ -33,7 +33,7 @@ COPY --from=build /workspace/extracted/application/ ./
 USER app
 EXPOSE 8080
 
-ENV JAVA_TOOL_OPTIONS="-Xmx320m -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError"
+ENV JAVA_TOOL_OPTIONS="-Xmx256m -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError"
 
 HEALTHCHECK --interval=15s --timeout=3s --start-period=40s --retries=3 \
   CMD wget -qO- http://127.0.0.1:8080/api/health | grep -q '"UP"' || exit 1

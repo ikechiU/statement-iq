@@ -11,7 +11,7 @@ it doesn't come up.
 Create the folder, and check that nothing uses ports 8083 and 8093 (no output means they are free):
 
 ```bash
-sudo mkdir -p /opt/apps/statement-iq && sudo chown "$USER" /opt/apps/statement-iq
+sudo mkdir -p /opt/apps/statementiq && sudo chown "$USER" /opt/apps/statementiq
 ```
 
 ```bash
@@ -29,10 +29,10 @@ docker exec -it <postgres-container> psql -U postgres \
   -c "CREATE DATABASE statementiq OWNER statementiq;"
 ```
 
-**Settings.** Copy `.env.example` to `/opt/apps/statement-iq/.env`, fill it in, and keep it private:
+**Settings.** Copy `.env.example` to `/opt/apps/statementiq/.env`, fill it in, and keep it private:
 
 ```bash
-chmod 600 /opt/apps/statement-iq/.env
+chmod 600 /opt/apps/statementiq/.env
 ```
 
 | Setting | Value |
@@ -41,7 +41,6 @@ chmod 600 /opt/apps/statement-iq/.env
 | `SPRING_DATASOURCE_URL` | `jdbc:postgresql://<postgres-container>:5432/statementiq` |
 | `SPRING_DATASOURCE_USERNAME` | `statementiq` |
 | `SPRING_DATASOURCE_PASSWORD` | The password chosen above |
-| `DB_NETWORK` | The Docker network the Postgres container is on, as in LendFlow's `.env` |
 
 ### 2. Nginx and Cloudflare
 
@@ -61,7 +60,7 @@ Under Settings → Secrets and variables → Actions, add the same four **secret
 `SSH_USER`, `SSH_KEY` and `SSH_KNOWN_HOSTS`. GitHub doesn't show saved values, so they have to be entered again.
 
 After the first push has built the images, make both packages public (GitHub → Packages →
-`statement-iq-backend` and `statement-iq-frontend` → Package settings → Change visibility), unless the server
+`statementiq-backend` and `statementiq-frontend` → Package settings → Change visibility), unless the server
 is already logged in to GHCR with access to them.
 
 ### 4. Turn it on
@@ -72,7 +71,7 @@ CI/CD → Run workflow). This also starts the scheduled check of the live site.
 ## Operating
 
 ```bash
-cd /opt/apps/statement-iq
+cd /opt/apps/statementiq
 cat .current-tag .previous-tag     # what is running, what a rollback returns to
 ./deploy.sh --rollback             # manual rollback
 docker compose logs -f backend

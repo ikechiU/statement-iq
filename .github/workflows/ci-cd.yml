@@ -115,8 +115,8 @@ jobs:
           context: backend
           push: true
           tags: |
-            ${{ steps.prefix.outputs.value }}/statement-iq-backend:${{ github.sha }}
-            ${{ steps.prefix.outputs.value }}/statement-iq-backend:latest
+            ${{ steps.prefix.outputs.value }}/statementiq-backend:${{ github.sha }}
+            ${{ steps.prefix.outputs.value }}/statementiq-backend:latest
           labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           cache-from: type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend
@@ -126,8 +126,8 @@ jobs:
           context: frontend
           push: true
           tags: |
-            ${{ steps.prefix.outputs.value }}/statement-iq-frontend:${{ github.sha }}
-            ${{ steps.prefix.outputs.value }}/statement-iq-frontend:latest
+            ${{ steps.prefix.outputs.value }}/statementiq-frontend:${{ github.sha }}
+            ${{ steps.prefix.outputs.value }}/statementiq-frontend:latest
           labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
@@ -145,7 +145,7 @@ jobs:
       group: deploy-production
       cancel-in-progress: false
     env:
-      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/apps/statement-iq' }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/apps/statementiq' }}
     steps:
       - uses: actions/checkout@v4
 

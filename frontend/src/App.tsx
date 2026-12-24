@@ -54,7 +54,7 @@ export function App() {
       if (files.length > MOST_FILES) throw new Error(`Choose up to ${MOST_FILES} files at a time.`)
       const large = files.find((file) => file.size > 5 * MB)
       if (large) throw new Error(`${large.name} is larger than 5 MB.`)
-      if (files.reduce((total, file) => total + file.size, 0) > 14 * MB) throw new Error('Those files are too large together. Add a few at a time.')
+      if (files.reduce((total, file) => total + file.size, 0) > 9 * MB) throw new Error('Those files are too large together. Add a few at a time.')
       const { statements: read, refused } = await readStatements(files)
       setProblems(refused.map(({ file, reason }) => `${files[file].name}: ${reason}`))
       const all = isSample ? [] : [...statements]
