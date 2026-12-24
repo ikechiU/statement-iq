@@ -12,6 +12,7 @@
 2. **Checks itself.** The transactions have to add up to the bank's own balances and totals. A statement that doesn't add up is refused, not guessed at.
 3. **Sorts** each transaction into one of 25 categories with rules that can be read in [one file](backend/src/main/java/dev/ikechi/statementiq/Categories.java). Correct one, and the browser remembers it for that merchant.
 4. **Scores** affordability from 0 to 100, with a reason for every point lost.
+5. **Exports** the sorted transactions as a CSV, made in the browser.
 
 | Bank | Account | Layout |
 |---|---|---|
@@ -30,6 +31,9 @@ The score is a guide. Its limits are judgements, not taken from a lender or test
 - Statement text is never logged. Error messages never quote a statement.
 - Category corrections stay in the visitor's browser, with a link to forget them.
 - The readers were built without anyone sharing a statement. [`./mask`](tools/mask/src/main/java/Mask.java) turns a PDF into its layout with the names, merchants and digits hidden, and only that was used.
+
+There are deliberately no accounts. Saving would mean holding other people's financial data, and a CSV they keep
+themselves does the job without it.
 
 ## How it works
 

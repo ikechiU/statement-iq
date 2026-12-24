@@ -20,15 +20,6 @@ ss -ltn | grep -E ':(8083|8093)\b'
 
 If one is taken, change it in both `docker-compose.yml` and `nginx/statementiq.ikechi.dev.conf`.
 
-**Database.** It is for the accounts planned next; until then nothing connects to it. Create it in the shared
-Postgres 16 container, choosing your own password:
-
-```bash
-docker exec -it <postgres-container> psql -U postgres \
-  -c "CREATE USER statementiq WITH PASSWORD '<strong password>';" \
-  -c "CREATE DATABASE statementiq OWNER statementiq;"
-```
-
 **Settings.** Copy `.env.example` to `/opt/apps/statementiq/.env`, fill it in, and keep it private:
 
 ```bash
@@ -40,7 +31,9 @@ chmod 600 /opt/apps/statementiq/.env
 | `SPRING_PROFILES_ACTIVE` | `prod` |
 | `SPRING_DATASOURCE_URL` | `jdbc:postgresql://<postgres-container>:5432/statementiq` |
 | `SPRING_DATASOURCE_USERNAME` | `statementiq` |
-| `SPRING_DATASOURCE_PASSWORD` | The password chosen above |
+| `SPRING_DATASOURCE_PASSWORD` | Leave blank for now |
+
+The app stores nothing, so it does not use the database settings today. Nothing needs to be created in Postgres.
 
 ### 2. Nginx and Cloudflare
 

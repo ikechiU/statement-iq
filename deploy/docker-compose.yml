@@ -1,5 +1,5 @@
 # Statement IQ on ikechi-prod. The pipeline copies this file and deploy.sh to $DEPLOY_PATH and runs
-# deploy.sh with the commit SHA as the image tag. Settings and the database password are in .env, which
+# deploy.sh with the commit SHA as the image tag. Settings are in .env, which
 # exists only on the server; see .env.example.
 # Host Nginx proxies statementiq.ikechi.dev: / -> 127.0.0.1:8093, /api/ -> 127.0.0.1:8083.
 

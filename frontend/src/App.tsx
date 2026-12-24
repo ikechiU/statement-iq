@@ -6,6 +6,7 @@ import { Transactions } from './components/Transactions'
 import { Upload } from './components/Upload'
 import { Button } from './components/ui/button'
 import { applyCorrections, correct, correctionKey, loadCorrections, namesSomeone, saveCorrections } from './corrections'
+import { downloadCsv } from './csv'
 
 const MOST_FILES = 12
 const MB = 1024 * 1024
@@ -116,6 +117,9 @@ export function App() {
             <h1 className="text-3xl">{isSample ? 'A sample result' : 'Your result'}</h1>
             <div className="flex flex-wrap gap-2">
               <Upload compact busy={busy} onFiles={upload} />
+              <Button variant="outline" onClick={() => downloadCsv(statements, categories, isSample ? 'statement-iq-sample.csv' : 'statement-iq.csv')}>
+                Download CSV
+              </Button>
               <Button variant="outline" onClick={startOver}>
                 Start over
               </Button>
@@ -159,7 +163,7 @@ export function App() {
           </>
         ) : (
           <div className="grid gap-4 sm:grid-cols-3">
-            <Point title="Nothing is stored">Your PDF is read in memory and dropped. There is no account and no database, and closing the page clears the result.</Point>
+            <Point title="Nothing is stored">Your PDF is read in memory and dropped. There is no account and no database, and closing the page clears the result. Download a CSV if you want to keep it.</Point>
             <Point title="No AI reads it">Fixed rules do the work, so the same statement always gives the same answer.</Point>
             <Point title="Three banks so far">Scotiabank and Tangerine chequing, and CIBC credit cards. Use the original PDF from online banking, not a scan.</Point>
           </div>
