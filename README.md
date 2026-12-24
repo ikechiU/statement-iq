@@ -24,6 +24,8 @@ Each reader was built from one statement's layout and checked against that real 
 
 The score is a guide. Its limits are judgements, not taken from a lender or tested against real repayments. It is not a credit score or a lending decision.
 
+No statement to hand? The site has a made-up result in one click, and a made-up PDF to preview, download or upload.
+
 ## Privacy
 
 - The PDF is read in memory and dropped. There is no account, no database and no analytics on what was uploaded.

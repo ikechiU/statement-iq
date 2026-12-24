@@ -3,7 +3,8 @@
 #   1. /api/health is UP
 #   2. the page and its script load, with the security headers
 #   3. the made-up sample is scored
-#   4. an upload that is not a statement is refused politely
+#   4. the made-up sample PDF is read when it is uploaded
+#   5. an upload that is not a statement is refused politely
 # Anything failing is tried again, so a deploy's restart doesn't count as an outage.
 #
 # Usage: ./smoke.sh [site]        Retry settings: SMOKE_ATTEMPTS, SMOKE_WAIT (seconds)
@@ -32,6 +33,11 @@ sample() {
     | grep -q '"score":75,'
 }
 
+pdf() {
+  get "$site/api/sample.pdf" | get "$site/api/statements" -F 'files=@-;filename=sample.pdf' \
+    | grep -q '"account":"CHEQUING"'
+}
+
 upload() {
   # Large enough that Nginx would have to buffer it
   head -c 2000000 /dev/zero | get "$site/api/statements" -F 'files=@-;filename=not-a-statement.pdf' \
@@ -39,7 +45,7 @@ upload() {
 }
 
 status=0
-for check in health page sample upload; do
+for check in health page sample pdf upload; do
   for ((i = 1; ; i++)); do
     if "$check"; then
       echo "ok    $check"

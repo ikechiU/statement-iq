@@ -94,3 +94,25 @@ test('feedback goes by email, from the start page and from a result', async () =
   await screen.findByText('Comfortable')
   expect(link()).toBeInTheDocument()
 })
+
+test('the sample PDF can be read, previewed or downloaded, and is not mixed with a real statement', async () => {
+  const user = userEvent.setup()
+  const original = fetch
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+    if (url === '/api/sample.pdf') return new Response('x')
+    if (url === '/api/statements' && ((init!.body as FormData).get('files') as File).name === 'sample-statement.pdf') {
+      return Response.json({ statements: [{ ...gym, from: '2025-01-01', to: '2025-01-31' }], refused: [] })
+    }
+    return original(url, init)
+  })
+  render(<App />)
+  expect(screen.getByRole('link', { name: /Preview it/ })).toHaveAttribute('target', '_blank')
+  expect(screen.getByRole('link', { name: 'Download it' })).toHaveAttribute('download', 'sample-statement.pdf')
+
+  await user.click(screen.getByRole('button', { name: 'Read the sample PDF' }))
+  expect(await screen.findByRole('heading', { name: 'A sample result' })).toBeInTheDocument()
+
+  await user.upload(screen.getByTestId('files'), pdf('good.pdf'))
+  expect(await screen.findByRole('heading', { name: 'Your result' })).toBeInTheDocument()
+  expect(sent.at(-1)).toHaveLength(1)
+})

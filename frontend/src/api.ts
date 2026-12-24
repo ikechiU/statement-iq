@@ -37,7 +37,7 @@ export interface Upload {
   refused: { file: number; reason: string }[]
 }
 
-async function call<T>(path: string, init?: RequestInit): Promise<T> {
+async function request(path: string, init?: RequestInit): Promise<Response> {
   let response: Response
   try {
     response = await fetch(`/api${path}`, init)
@@ -48,8 +48,10 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   if (response.status === 429) throw new Error('That was a lot of requests at once. Wait a minute and try again.')
   if (response.status === 503) throw new Error('The server is busy. Please try again in a minute.')
   if (!response.ok) throw new Error('Something went wrong on our side. Please try again.')
-  return response.json() as Promise<T>
+  return response
 }
+
+const call = async <T>(path: string, init?: RequestInit) => (await request(path, init)).json() as Promise<T>
 
 export function readStatements(files: File[]) {
   const body = new FormData()
@@ -65,4 +67,7 @@ export const assess = (statements: Statement[]) =>
   })
 
 export const getSample = () => call<Statement[]>('/sample')
+export const SAMPLE_PDF = '/api/sample.pdf'
+export const getSamplePdf = async () =>
+  new File([await (await request('/sample.pdf')).blob()], 'sample-statement.pdf', { type: 'application/pdf' })
 export const getCategories = () => call<Category[]>('/categories')

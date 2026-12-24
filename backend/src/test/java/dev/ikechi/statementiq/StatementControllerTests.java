@@ -66,6 +66,16 @@ class StatementControllerTests {
 	}
 
 	@Test
+	void theSamplePdfCanBeUploaded() throws Exception {
+		byte[] pdf = mvc.perform(get("/api/sample.pdf")).andExpect(status().isOk())
+				.andExpect(header().string("Content-Type", "application/pdf")).andReturn().getResponse()
+				.getContentAsByteArray();
+
+		mvc.perform(multipart("/api/statements").file(file(pdf))).andExpect(status().isOk())
+				.andExpect(jsonPath("$.statements", hasSize(1))).andExpect(jsonPath("$.refused", hasSize(0)));
+	}
+
+	@Test
 	void theSampleAddsUp() {
 		assertEquals(6, Sample.statements().size());
 		assertTrue(Sample.statements().stream().allMatch(Statement::balances));

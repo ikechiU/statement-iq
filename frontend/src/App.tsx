@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { assess, getCategories, getSample, readStatements, type Assessment, type Category, type Line, type Statement } from './api'
+import { assess, getCategories, getSample, getSamplePdf, readStatements, SAMPLE_PDF, type Assessment, type Category, type Line, type Statement } from './api'
 import { Result } from './components/Result'
 import { ThemeToggle } from './components/ThemeToggle'
 import { Transactions } from './components/Transactions'
@@ -50,27 +50,31 @@ export function App() {
     }
   }
 
-  const upload = (files: File[]) => {
-    if (files.length === 0) return
-    void run(async () => {
-      if (files.length > MOST_FILES) throw new Error(`Choose up to ${MOST_FILES} files at a time.`)
-      if (files.reduce((total, file) => total + file.size, 0) > 4.9 * MB) {
-        throw new Error(files.length === 1 ? `${files[0].name} is too large. The limit is 5 MB.` : 'Those files are more than 5 MB together. Add a few at a time.')
-      }
-      const { statements: read, refused } = await readStatements(files)
-      setProblems(refused.map(({ file, reason }) => `${files[file].name}: ${reason}`))
-      const all = isSample ? [] : [...statements]
-      for (const statement of applyCorrections(read, corrections)) {
-        if (all.some((other) => sameStatement(other, statement))) {
-          setProblems((before) => [...before, `${statement.bank}, ${statement.from} to ${statement.to}, is already here.`])
-        } else all.push(statement)
-      }
-      if (read.length > 0) {
-        await show(all)
-        setIsSample(false)
-      }
-    })
+  /** Sends the files to be read. The sample PDF goes the same way, but is never mixed with someone's own statements. */
+  async function read(files: File[], sample = false) {
+    if (files.length > MOST_FILES) throw new Error(`Choose up to ${MOST_FILES} files at a time.`)
+    if (files.reduce((total, file) => total + file.size, 0) > 4.9 * MB) {
+      throw new Error(files.length === 1 ? `${files[0].name} is too large. The limit is 5 MB.` : 'Those files are more than 5 MB together. Add a few at a time.')
+    }
+    const { statements: found, refused } = await readStatements(files)
+    setProblems(refused.map(({ file, reason }) => `${files[file].name}: ${reason}`))
+    const all = isSample ? [] : [...statements]
+    for (const statement of sample ? found : applyCorrections(found, corrections)) {
+      if (all.some((other) => sameStatement(other, statement))) {
+        setProblems((before) => [...before, `${statement.bank}, ${statement.from} to ${statement.to}, is already here.`])
+      } else all.push(statement)
+    }
+    if (found.length > 0) {
+      await show(all)
+      setIsSample(sample)
+    }
   }
+
+  const upload = (files: File[]) => {
+    if (files.length > 0) void run(() => read(files))
+  }
+
+  const readSamplePdf = () => void run(async () => read([await getSamplePdf()], true))
 
   const trySample = () =>
     void run(async () => {
@@ -141,6 +145,23 @@ export function App() {
                 Try it with a made-up person
               </button>
             </p>
+            <div className="rounded-xl border bg-card p-5">
+              <h2 className="text-lg">Or test the PDF reading with our sample</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                A made-up one-page statement. It is read and checked like a real one. Look at it first, or save it and add it yourself.
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <Button variant="outline" disabled={busy} onClick={readSamplePdf}>
+                  Read the sample PDF
+                </Button>
+                <a className="font-medium text-brand underline underline-offset-4" href={SAMPLE_PDF} target="_blank" rel="noopener">
+                  Preview it<span className="sr-only"> (opens in a new tab)</span>
+                </a>
+                <a className="font-medium text-brand underline underline-offset-4" href={SAMPLE_PDF} download="sample-statement.pdf">
+                  Download it
+                </a>
+              </div>
+            </div>
           </>
         )}
 
@@ -158,7 +179,7 @@ export function App() {
 
         {result ? (
           <>
-            {isSample && <p className="text-muted-foreground">This person and their three months of statements are made up.</p>}
+            {isSample && <p className="text-muted-foreground">This person and their statements are made up.</p>}
             <Result assessment={result.assessment} band={result.band} />
             <Transactions statements={statements} categories={categories} onCorrect={recategorize} />
           </>

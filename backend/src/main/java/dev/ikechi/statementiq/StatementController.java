@@ -7,7 +7,9 @@ import java.util.List;
 
 import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException;
 import org.springframework.http.CacheControl;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -87,6 +89,13 @@ class StatementController {
 	@GetMapping("/sample")
 	List<StatementView> sample() {
 		return Sample.statements().stream().map(StatementView::of).toList();
+	}
+
+	/** A made-up statement to look at, save, or upload. */
+	@GetMapping(path = "/sample.pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+	ResponseEntity<byte[]> samplePdf() {
+		return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"sample-statement.pdf\"")
+				.body(SamplePdf.bytes());
 	}
 
 	@GetMapping("/categories")
