@@ -1,0 +1,17 @@
+.gradle/
+build/
+.DS_Store
+.idea/
+
+# Statements never go in the repository, masked or not
+*.pdf
+*.PDF
+*.csv
+*.CSV
+masked/
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.claude/

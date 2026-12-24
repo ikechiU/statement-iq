@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Shows a statement's transactions and categories in a window: ./review scotiabank, tangerine or cibc
+# Nothing leaves this computer, nothing is saved, and nothing from the statement is printed here.
+set -euo pipefail
+cd "$(dirname "$0")"
+backend/gradlew -q -p backend installDist
+java=$(/usr/libexec/java_home -v 21 2>/dev/null || true)
+CLASSPATH="$(printf '%s:' backend/build/install/statement-iq/lib/*.jar)" \
+	"${java:+$java/bin/}java" dev.ikechi.statementiq.Review "$@"

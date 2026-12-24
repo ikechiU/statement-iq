@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Makes a masked layout of a bank statement: ./mask scotiabank
+# A window asks for the PDF. Nothing leaves this computer. The result is in masked/.
+set -euo pipefail
+cd "$(dirname "$0")"
+tools/mask/gradlew -q -p tools/mask installDist
+JAVA_OPTS="-Dmask.out=$PWD/masked" tools/mask/build/install/mask/bin/mask "$@"

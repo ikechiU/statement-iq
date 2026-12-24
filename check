@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Tries a reader on a real statement: ./check scotiabank, tangerine or cibc
+# A window asks for the PDF. Nothing leaves this computer, and it says only whether the balances match.
+set -euo pipefail
+cd "$(dirname "$0")"
+backend/gradlew -q -p backend installDist
+backend/build/install/statement-iq/bin/statement-iq "$@"
