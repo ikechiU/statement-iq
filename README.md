@@ -32,6 +32,8 @@ The score is a guide. Its limits are judgements, not taken from a lender or test
 - Category corrections stay in the visitor's browser, with a link to forget them.
 - The readers were built without anyone sharing a statement. [`./mask`](tools/mask/src/main/java/Mask.java) turns a PDF into its layout with the names, merchants and digits hidden, and only that was used.
 
+Feedback is welcome at hello@ikechi.dev. Please don't attach a statement.
+
 There are deliberately no accounts. Saving would mean holding other people's financial data, and a CSV they keep
 themselves does the job without it.
 

@@ -83,3 +83,14 @@ test('files over 5 MB together are not sent', async () => {
   expect(await screen.findByText(/more than 5 MB together/)).toBeInTheDocument()
   expect(sent).toHaveLength(0)
 })
+
+test('feedback goes by email, from the start page and from a result', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+  const link = () => screen.getByRole('link', { name: 'hello@ikechi.dev' })
+  expect(link()).toHaveAttribute('href', 'mailto:hello@ikechi.dev?subject=Statement%20IQ%20feedback')
+
+  await user.upload(screen.getByTestId('files'), pdf('good.pdf'))
+  await screen.findByText('Comfortable')
+  expect(link()).toBeInTheDocument()
+})

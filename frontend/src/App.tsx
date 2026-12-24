@@ -10,6 +10,7 @@ import { downloadCsv } from './csv'
 
 const MOST_FILES = 12
 const MB = 1024 * 1024
+const FEEDBACK_EMAIL = 'hello@ikechi.dev'
 
 const sameStatement = (a: Statement, b: Statement) => a.bank === b.bank && a.account === b.account && a.from === b.from && a.to === b.to
 
@@ -178,6 +179,16 @@ export function App() {
           </p>
         )}
       </main>
+
+      <footer className="mt-10 border-t pt-6 text-sm text-muted-foreground">
+        <p>
+          Noticed something wrong, or have a suggestion? Email{' '}
+          <a className="font-medium text-brand underline underline-offset-4" href={`mailto:${FEEDBACK_EMAIL}?subject=Statement%20IQ%20feedback`}>
+            {FEEDBACK_EMAIL}
+          </a>
+          . Please describe it in words, and don't attach your statement or include account numbers.
+        </p>
+      </footer>
     </div>
   )
 }
